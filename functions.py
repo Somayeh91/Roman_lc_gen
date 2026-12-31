@@ -1605,7 +1605,7 @@ def get_metrics(x_binned, gp_y_binned_fit, regular_sampling_fit, gp_y_regular_fi
 
 def l2_distance(x1, y1, x2, y2):
 	"""
-	Compute L2 distance between two curves on common overlapping domain.
+	Compute L2 distance between two curves on common overlapping time grid.
 	
 	Parameters
 	----------
@@ -1621,13 +1621,12 @@ def l2_distance(x1, y1, x2, y2):
 	Returns
 	-------
 	float
-		L2 distance (integral of squared difference) over overlapping domain.
+		Continuous L2 norm distance (integral of squared difference) over overlapping domain.
 		
 	Notes
 	-----
-	- Interpolates both curves to common grid
-	- Computes sqrt(∫(y1 - y2)² dx) over overlapping region
-	- Uses linear interpolation
+	- Interpolates both curves linearly to common grid
+	- Computes Continuous L2 norm distance
 	"""
 	# Find the overlapping region
 	x_min = max(min(x1), min(x2))
@@ -1708,12 +1707,6 @@ def rot_var_gp_fit(t, m, e, n_bins = 100):
 	m_data = m_data[~np.isnan(m_data)]
 
 	s = 0
-	
-	# ── 2. Kernel: squared-exponential amplitude × ExpSine² (periodic) ────────────
-	# george's ExpSine2Kernel: k(r) = exp(-Γ · sin²(π r / P))
-	#   - log_period  → log(P)
-	#   - gamma       → Γ (sharpness; larger = sharper, more sine-like)
-	# Multiply by a ConstantKernel to set the amplitude.
 
 	period_init, _, _ = lomb_scargle_period(t_data, m_data, m_err)
 	
@@ -2021,12 +2014,12 @@ def find_robust_peaks(x, y, smooth_scale=None, min_prominence=0.1,
 def multiscale_peaks(x, y, scales=[0.1, 0.5, 2, 5, 15], min_scales=2,
 					  merge_window=None, min_peak_separation=20, **kwargs):
 	"""
-	Detect robust peaks by finding consensus across multiple smoothing scales.
+	Detect robust peaks across multiple scales.
 
-	Runs peak detection at each smoothing scale in `scales`, then clusters
+	Runs peak detection at each smoothing scale, then clusters
 	nearby detections. A peak is considered robust only if it appears in at
-	least `min_scales` independent scale analyses, reducing false positives
-	from noise while retaining true signal peaks.
+	least `min_scales` independent scale values, reducing false positives
+	from noise while retaining true signal peaks. 
 
 	Parameters
 	----------
